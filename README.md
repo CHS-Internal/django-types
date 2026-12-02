@@ -11,6 +11,13 @@ Type stubs for [Django](https://www.djangoproject.com).
 > [`pyright`](https://github.com/microsoft/pyright) will work better with
 > Django.
 
+> **CHS-Internal fork.** Tracks Django 6.1 for use with
+> [ty](https://github.com/astral-sh/ty), porting modules and members from
+> django-stubs where django-types lags. Install it from git
+> (`django-types @ git+https://github.com/CHS-Internal/django-types@<tag>`).
+> `scripts/stubtest/run.sh` compares the stubs with a real Django and lists
+> what is still missing or inconsistent.
+
 ## install
 
 ```bash
