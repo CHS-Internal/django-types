@@ -67,4 +67,5 @@ class GeoIP2:
     def lat_lon(self, query: _QueryType) -> _CoordType: ...
     def geos(self, query: _QueryType) -> Point: ...
 
-__all__ = ["HAS_GEOIP2"]
+# GeoIP2 and GeoIP2Exception are only defined when the geoip2 package imports.
+__all__ = ["HAS_GEOIP2", "GeoIP2", "GeoIP2Exception"]

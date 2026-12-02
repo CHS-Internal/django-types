@@ -1,15 +1,22 @@
 from typing import Any
 
 c_int_p: Any
+
+GDAL_OF_READONLY: int
+GDAL_OF_UPDATE: int
+GDAL_OF_ALL: int
+GDAL_OF_RASTER: int
+GDAL_OF_VECTOR: int
+
 register_all: Any
 cleanup_all: Any
 get_driver: Any
 get_driver_by_name: Any
 get_driver_count: Any
-get_driver_name: Any
+get_driver_description: Any
 open_ds: Any
 destroy_ds: Any
-release_ds: Any
+get_dataset_driver: Any
 get_ds_name: Any
 get_layer: Any
 get_layer_by_name: Any

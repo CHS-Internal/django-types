@@ -1,6 +1,7 @@
 from collections.abc import Iterable
 from typing import Any, NamedTuple, TypeVar
 
+from django.contrib.gis.gdal.raster.source import GDALRaster
 from django.core.validators import _ValidatorCallable
 from django.db.models.fields import Field, _ErrorMessagesMapping, _FieldChoices
 from django.utils.functional import _StrOrPromise
@@ -13,17 +14,18 @@ _GT = TypeVar("_GT")
 class SRIDCacheEntry(NamedTuple):
     units: Any
     units_name: str
-    geodetic: bool
     spheroid: str
+    geodetic: bool
 
 def get_srid_info(srid: int, connection: Any) -> SRIDCacheEntry: ...
 
 class BaseSpatialField(Field[_ST, _GT]):
     def __init__(
         self,
-        verbose_name: _StrOrPromise | bytes | None = ...,
-        srid: int = ...,
-        spatial_index: bool = ...,
+        verbose_name: _StrOrPromise | bytes | None = None,
+        srid: int = 4326,
+        spatial_index: bool = True,
+        *,
         name: str | None = ...,
         primary_key: bool = ...,
         max_length: int | None = ...,
@@ -51,7 +53,7 @@ class BaseSpatialField(Field[_ST, _GT]):
     def units(self, connection: Any) -> Any: ...
     def units_name(self, connection: Any) -> Any: ...
     def geodetic(self, connection: Any) -> Any: ...
-    def get_placeholder(self, value: Any, compiler: Any, connection: Any) -> Any: ...
+    def get_placeholder_sql(self, value: Any, compiler: Any, connection: Any) -> tuple[str, tuple[Any, ...]]: ...
     def get_srid(self, obj: Any) -> Any: ...
     def get_db_prep_value(self, value: Any, connection: Any, *args: Any, **kwargs: Any) -> Any: ...
     def get_raster_prep_value(self, value: Any, is_candidate: Any) -> Any: ...
@@ -66,11 +68,13 @@ class GeometryField(BaseSpatialField[Any, Any]):
     geography: Any = ...
     def __init__(
         self,
-        verbose_name: _StrOrPromise | bytes | None = ...,
-        dim: int = ...,
-        geography: bool = ...,
+        verbose_name: _StrOrPromise | bytes | None = None,
+        dim: int = 2,
+        geography: bool = False,
+        *,
         extent: tuple[float, float, float, float] = ...,
-        tolerance: float = ...,
+        tolerance: float = 0.05,
+        max_geom_collections: int | None = ...,
         srid: int = ...,
         spatial_index: bool = ...,
         name: str | None = ...,
@@ -151,4 +155,5 @@ class RasterField(BaseSpatialField[Any, Any]):
     geography: bool = ...
     def db_type(self, connection: Any) -> Any: ...
     def from_db_value(self, value: Any, expression: Any, connection: Any) -> Any: ...
+    def init_raster(self, ds_input: Any) -> GDALRaster: ...
     def get_transform(self, name: Any) -> Any: ...
