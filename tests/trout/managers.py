@@ -64,4 +64,4 @@ def check_default_manager_access() -> None:
     assert_type(Concrete.first_row(), Concrete)
     assert_type(get_one(Plain), Plain)
     # Django's ManagerDescriptor raises on instance access.
-    Plain().objects  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[unresolved-attribute]
+    Plain().objects  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[missing-attribute]

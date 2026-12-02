@@ -40,7 +40,7 @@ class SplitArrayWidget(forms.Widget):
     def id_for_label(self, id_: str) -> str: ...
     def get_context(self, name: str, value: Any, attrs: dict[str, Any] | None = None) -> dict[str, Any]: ...
     @property
-    def needs_multipart_form(self) -> bool: ...  # type: ignore[override]  # ty: ignore[incompatible-property-override]
+    def needs_multipart_form(self) -> bool: ...  # type: ignore[override]
 
 class SplitArrayField(forms.Field):
     default_error_messages: ClassVar[dict[str, _StrOrPromise]]

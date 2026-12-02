@@ -87,7 +87,13 @@ ignore = [
 split-on-trailing-comma = false
 
 [tool.ty.rules]
-invalid-method-override = "ignore"
+# Stubs mirror Django's own overrides, which break substitutability often.
+# ty 1.0 renamed invalid-method-override and split override checks out.
+incompatible-method-override = "ignore"
+incompatible-attribute-override = "ignore"
+incompatible-mutable-override = "ignore"
+incompatible-property-override = "ignore"
+lost-keyword-for-regular-parameter = "ignore"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

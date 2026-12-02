@@ -40,7 +40,7 @@ from django.views.decorators.http import (
     require_GET,
     require_POST,
 )
-from psycopg2.extras import execute_values  # type: ignore[import-untyped] # ty: ignore[unresolved-import]
+from psycopg2.extras import execute_values  # type: ignore[import-untyped] # ty: ignore[import-not-found]
 
 from django.db.models.fields.generated import GeneratedField
 
@@ -324,7 +324,7 @@ def main() -> None:
 
     post = Post()
 
-    print(post.id)  # type: ignore [attr-defined]  # ty: ignore[unresolved-attribute]
+    print(post.id)  # type: ignore [attr-defined]  # ty: ignore[missing-attribute]
 
     comment = Comment()
     comment.auth_token = User()
@@ -877,7 +877,7 @@ def namedtuplefetchall(cursor: CursorWrapper) -> List[Tuple[Any, ...]]:
     "Return all rows from a cursor as a namedtuple"
     desc = cursor.description
     assert desc is not None
-    nt_result = namedtuple("Result", [col[0] for col in desc])  # type: ignore [misc]  # ty: ignore[mismatched-type-name]
+    nt_result = namedtuple("Result", [col[0] for col in desc])  # type: ignore [misc]
     return [nt_result(*row) for row in cursor.fetchall()]
 
 

@@ -7,7 +7,7 @@ from typing_extensions import override
 
 class LayerOptionAction(Action):
     @override
-    def __call__(  # ty: ignore[lost-keyword-for-regular-parameter]
+    def __call__(
         self,
         parser: ArgumentParser,
         namespace: Namespace,
@@ -17,7 +17,7 @@ class LayerOptionAction(Action):
 
 class ListOptionAction(Action):
     @override
-    def __call__(  # ty: ignore[lost-keyword-for-regular-parameter]
+    def __call__(
         self,
         parser: ArgumentParser,
         namespace: Namespace,
