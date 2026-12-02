@@ -2,10 +2,9 @@ from json import JSONEncoder
 from typing import Any
 
 from django.db.models import Field
+from django.db.models.fields.mixins import CheckFieldDefaultMixin
 from django.db.models.lookups import Transform
 from django.utils.functional import _StrOrPromise
-
-from .mixins import CheckFieldDefaultMixin
 
 class JsonAdapter:
     encoder: Any = ...

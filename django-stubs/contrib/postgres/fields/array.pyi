@@ -5,9 +5,8 @@ from django.core.validators import _ValidatorCallable
 from django.db.models import Choices
 from django.db.models.expressions import Combinable
 from django.db.models.fields import Field, _ChoicesFor, _ErrorMessagesMapping
+from django.db.models.fields.mixins import CheckFieldDefaultMixin
 from django.utils.functional import _StrOrPromise
-
-from .mixins import CheckFieldDefaultMixin
 
 _V = TypeVar("_V", bound=Any | None)
 
