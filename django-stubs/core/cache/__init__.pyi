@@ -11,7 +11,7 @@ from .backends.base import InvalidCacheKey as InvalidCacheKey
 DEFAULT_CACHE_ALIAS: str
 
 class CacheHandler(BaseConnectionHandler[BaseCache]):
-    settings_name: str
+    settings_name: str  # pyright: ignore[reportIncompatibleVariableOverride]
     exception_class: type[Exception]
     @override
     def create_connection(self, alias: str) -> BaseCache: ...

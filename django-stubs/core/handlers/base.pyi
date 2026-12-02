@@ -8,8 +8,7 @@ from django.urls.resolvers import ResolverMatch
 logger: Any
 
 class BaseHandler:
-    # Runtime takes is_async=False; staticfiles' StaticFilesHandlerMixin overrides it without it.
-    def load_middleware(self) -> None: ...
+    def load_middleware(self, is_async: bool = False) -> None: ...
     def adapt_method_mode(
         self,
         is_async: bool,

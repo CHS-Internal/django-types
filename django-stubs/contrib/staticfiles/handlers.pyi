@@ -16,10 +16,11 @@ class StaticFilesHandlerMixin:
     def get_response(self, request: HttpRequest) -> HttpResponseBase: ...
     async def get_response_async(self, request: HttpRequest) -> HttpResponseBase: ...
 
-class StaticFilesHandler(StaticFilesHandlerMixin, WSGIHandler):
+# Django's mixin drops BaseHandler.load_middleware's is_async parameter.
+class StaticFilesHandler(StaticFilesHandlerMixin, WSGIHandler):  # type: ignore[misc]
     application: WSGIHandler
     def __init__(self, application: WSGIHandler) -> None: ...
 
-class ASGIStaticFilesHandler(StaticFilesHandlerMixin, ASGIHandler):
+class ASGIStaticFilesHandler(StaticFilesHandlerMixin, ASGIHandler):  # type: ignore[misc]
     application: ASGI3Application
     def __init__(self, application: ASGI3Application) -> None: ...

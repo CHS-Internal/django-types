@@ -3,7 +3,8 @@
 # Needs GEOS/GDAL for contrib.gis, so run it on Linux, e.g. in Docker:
 #   docker run --rm -v "$PWD:/stubs:ro" -v "$PWD/scripts/stubtest/out:/out" python:3.14 \
 #     sh -c "apt-get update -qq && apt-get install -y -qq libgdal-dev >/dev/null && sh /stubs/scripts/stubtest/run.sh"
-# Findings land in $OUT/stubtest.txt (default /out); migrations and locale files are dropped.
+# Findings land in $OUT/stubtest.txt (default /out); apps' numbered migration files and
+# locale files are dropped (django.db.migrations itself is kept).
 set -e
 DJANGO_SPEC="${DJANGO_SPEC:-django==6.1.*}"
 OUT="${OUT:-/out}"
@@ -20,5 +21,5 @@ mkdir -p "$OUT"
 /tmp/stubtest-venv/bin/python -c 'import django; print("django", django.get_version())'
 MYPYPATH=/tmp/stubtest-path PYTHONPATH="$HERE" DJANGO_SETTINGS_MODULE=settings \
   /tmp/stubtest-venv/bin/python -m mypy.stubtest django --mypy-config-file "$HERE/mypy.ini" --concise "$@" \
-  2>&1 | grep -v -E 'conf\.locale|\.migrations\.' > "$OUT/stubtest.txt" || true
+  2>&1 | grep -v -E 'conf\.locale|\.migrations\.[0-9]'> "$OUT/stubtest.txt" || true
 wc -l < "$OUT/stubtest.txt"
