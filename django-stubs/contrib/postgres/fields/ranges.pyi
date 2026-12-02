@@ -1,11 +1,7 @@
 from typing import Any
 
 from django.db import models
-from psycopg2.extras import (  # type: ignore[import-untyped]  # ty: ignore[unresolved-import]
-    DateRange,
-    DateTimeTZRange,
-    NumericRange,
-)
+from psycopg2.extras import DateRange, DateTimeTZRange, NumericRange  # type: ignore[import-untyped]  # ty: ignore[unresolved-import]
 
 class RangeField(models.Field[Any, Any]):
     empty_strings_allowed: bool = ...

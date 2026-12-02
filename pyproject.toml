@@ -1,6 +1,6 @@
 [project]
 name = "django-types"
-version = "0.24.0"
+version = "0.24.0+chs.1"
 description = "Type stubs for Django"
 readme = "README.md"
 authors = [{ name = "django-types team & contributors" }]
@@ -16,7 +16,8 @@ dev = [
     "pytest>=7.1.1",
     "wheel>=0.35.1",
     "mypy>=2.1.0",
-    "Django>=5.2,<6.0",
+    "Django>=5.2,<6.0; python_version < '3.12'",
+    "Django>=6.1,<6.2; python_version >= '3.12'",
     "ty>=0.0.35",
     "types-PyYAML>=6.0.1",
     "types-pytz>=2021.3.0",
@@ -100,6 +101,8 @@ packages = ["django-stubs"]
 
 [tool.uv]
 exclude-newer = "7 days"
+# Cameron, 2026-12-02: Astral's own tools track their releases at once.
+exclude-newer-package = { uv = false, ty = false, ruff = false }
 
 [build-system]
 requires = ["hatchling"]
