@@ -1,24 +1,22 @@
 from collections.abc import Callable, Iterable
-from typing import Any, Generic, Literal, TypeAlias, TypeVar, overload
+from typing import Any, Generic, Literal, TypeVar, overload
 
-from django.db.models import Field, Transform
+from django.core.validators import _ValidatorCallable
+from django.db.models import Choices, Field, Transform
+from django.db.models.expressions import Combinable, Func
+from django.db.models.fields import _ChoicesFor, _ErrorMessagesMapping
 from django.db.models.fields.mixins import CheckFieldDefaultMixin
 from django.utils.functional import _StrOrPromise
 
-_Choice: TypeAlias = tuple[Any, Any]
-_ChoiceNamedGroup: TypeAlias = tuple[str, Iterable[_Choice]]
-_FieldChoices: TypeAlias = Iterable[_Choice | _ChoiceNamedGroup]
-_ValidatorCallable: TypeAlias = Callable[..., None]
-_ErrorMessagesToOverride: TypeAlias = dict[str, Any]
+__all__ = ["HStoreField"]
 
 _T = TypeVar("_T", bound=dict[str, str | None] | None)
 
-class HStoreField(CheckFieldDefaultMixin, Field[Any, Any], Generic[_T]):
+class HStoreField(CheckFieldDefaultMixin, Field[_T | Combinable, _T], Generic[_T]):
     @overload
-    def __init__(
-        self: HStoreField[dict[str, str | None]],
-        verbose_name: _StrOrPromise | bytes | None = ...,
-        *,
+    def __new__(
+        cls,
+        verbose_name: _StrOrPromise | None = ...,
         name: str | None = ...,
         primary_key: bool = ...,
         max_length: int | None = ...,
@@ -26,52 +24,58 @@ class HStoreField(CheckFieldDefaultMixin, Field[Any, Any], Generic[_T]):
         blank: bool = ...,
         null: Literal[False] = False,
         db_index: bool = ...,
-        default: Any = ...,
+        rel: Any = ...,
+        default: dict[str, str | None] | Callable[[], dict[str, str | None]] = ...,
         editable: bool = ...,
-        auto_created: bool = ...,
         serialize: bool = ...,
         unique_for_date: str | None = ...,
         unique_for_month: str | None = ...,
         unique_for_year: str | None = ...,
-        choices: _FieldChoices | None = ...,
+        choices: _ChoicesFor[dict[str, str | None], Choices] = ...,
         help_text: _StrOrPromise = ...,
         db_column: str | None = ...,
         db_tablespace: str | None = ...,
+        auto_created: bool = ...,
         validators: Iterable[_ValidatorCallable] = ...,
-        error_messages: _ErrorMessagesToOverride | None = ...,
-    ) -> None: ...
+        error_messages: _ErrorMessagesMapping | None = ...,
+        db_comment: str | None = ...,
+        db_default: dict[str, str | None] | Func = ...,
+    ) -> HStoreField[dict[str, str | None]]: ...
     @overload
-    def __init__(
-        self: HStoreField[dict[str, str | None] | None],
-        verbose_name: _StrOrPromise | bytes | None = ...,
-        *,
+    def __new__(
+        cls,
+        verbose_name: _StrOrPromise | None = ...,
         name: str | None = ...,
         primary_key: bool = ...,
         max_length: int | None = ...,
         unique: bool = ...,
         blank: bool = ...,
+        *,
         null: Literal[True],
         db_index: bool = ...,
-        default: Any = ...,
+        rel: Any = ...,
+        default: dict[str, str | None] | Callable[[], dict[str, str | None] | None] | None = ...,
         editable: bool = ...,
-        auto_created: bool = ...,
         serialize: bool = ...,
         unique_for_date: str | None = ...,
         unique_for_month: str | None = ...,
         unique_for_year: str | None = ...,
-        choices: _FieldChoices | None = ...,
+        choices: _ChoicesFor[dict[str, str | None], Choices] = ...,
         help_text: _StrOrPromise = ...,
         db_column: str | None = ...,
         db_tablespace: str | None = ...,
+        auto_created: bool = ...,
         validators: Iterable[_ValidatorCallable] = ...,
-        error_messages: _ErrorMessagesToOverride | None = ...,
-    ) -> None: ...
+        error_messages: _ErrorMessagesMapping | None = ...,
+        db_comment: str | None = ...,
+        db_default: dict[str, str | None] | Func | None = ...,
+    ) -> HStoreField[dict[str, str | None] | None]: ...
     def get_transform(self, name: Any) -> Any: ...
-    def __get__(self, instance: Any, owner: Any) -> _T: ...  # type: ignore[override]
-    def __set__(self, instance: Any, value: _T) -> None: ...
+    def value_to_string(self, obj: Any) -> str: ...
 
 class KeyTransform(Transform):
     def __init__(self, key_name: str, *args: Any, **kwargs: Any) -> None: ...
+    def as_sql(self, compiler: Any, connection: Any) -> Any: ...  # type: ignore[override]
 
 class KeyTransformFactory:
     def __init__(self, key_name: str) -> None: ...

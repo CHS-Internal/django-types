@@ -1,8 +1,11 @@
-from typing import Any
+from typing import Any, ClassVar
 
 from django.db import models
+from typing_extensions import Self
 
 class FlatPage(models.Model):
+    id: int
+    objects: ClassVar[models.Manager[Self]]
     url: models.CharField[Any] = ...
     title: models.CharField[Any] = ...
     content: models.TextField[Any] = ...
