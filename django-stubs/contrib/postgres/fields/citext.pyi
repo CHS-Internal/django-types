@@ -13,21 +13,21 @@ class CIText: ...
 
 # The three fields below are kept only for historical migrations since Django 5.1.
 class CICharField(CharField[_C]):
-    system_check_removed_details: dict[str, Any]
+    system_check_removed_details: dict[str, Any] | None
     @overload
     def __new__(cls, *args: Any, null: Literal[False] = False, **kwargs: Any) -> CICharField[str]: ...
     @overload
     def __new__(cls, *args: Any, null: Literal[True], **kwargs: Any) -> CICharField[str | None]: ...
 
 class CIEmailField(EmailField[_C]):
-    system_check_removed_details: dict[str, Any]
+    system_check_removed_details: dict[str, Any] | None
     @overload
     def __new__(cls, *args: Any, null: Literal[False] = False, **kwargs: Any) -> CIEmailField[str]: ...
     @overload
     def __new__(cls, *args: Any, null: Literal[True], **kwargs: Any) -> CIEmailField[str | None]: ...
 
 class CITextField(TextField[_C]):
-    system_check_removed_details: dict[str, Any]
+    system_check_removed_details: dict[str, Any] | None
     @overload
     def __new__(cls, *args: Any, null: Literal[False] = False, **kwargs: Any) -> CITextField[str]: ...
     @overload

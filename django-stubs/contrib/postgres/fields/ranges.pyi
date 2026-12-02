@@ -22,7 +22,7 @@ class RangeBoundary(models.Expression):
     lower: str
     upper: str
     def __init__(self, inclusive_lower: bool = True, inclusive_upper: bool = False) -> None: ...
-    def as_sql(self, compiler: Any, connection: Any) -> Any: ...  # type: ignore[override]
+    def as_sql(self, compiler: Any, connection: Any) -> Any: ...
 
 class RangeOperators:
     EQUAL: str
