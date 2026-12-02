@@ -4,6 +4,7 @@ from typing import Any, TypeAlias
 from django.template.base import Origin
 from django.template.library import Library
 from django.template.loaders.base import Loader
+from django.utils.functional import cached_property
 from django.utils.safestring import SafeText
 
 from .base import Template
@@ -11,8 +12,10 @@ from .base import Template
 _Loader: TypeAlias = Any
 
 class Engine:
-    template_context_processors: tuple[Callable[..., Any]]
-    template_loaders: list[Loader]
+    @cached_property
+    def template_context_processors(self) -> tuple[Callable[..., Any], ...]: ...
+    @cached_property
+    def template_loaders(self) -> list[Loader]: ...
     default_builtins: Any = ...
     dirs: list[str] = ...
     app_dirs: bool = ...

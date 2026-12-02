@@ -7,4 +7,5 @@ from django.utils.deprecation import MiddlewareMixin
 re_accepts_gzip: Any
 
 class GZipMiddleware(MiddlewareMixin):
+    max_random_bytes: int
     def process_response(self, request: HttpRequest, response: HttpResponseBase) -> HttpResponseBase: ...

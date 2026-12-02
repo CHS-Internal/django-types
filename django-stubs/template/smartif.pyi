@@ -1,4 +1,4 @@
-from typing import Any, TypeAlias
+from typing import Any, TypeAlias, type_check_only
 
 from django.template.defaulttags import TemplateLiteral
 
@@ -26,9 +26,13 @@ class Literal(TokenBase):
     def display(self) -> Any: ...
     def eval(self, context: dict[Any, Any]) -> _Token | None: ...
 
-class EndToken(TokenBase):
+# At runtime the class name is rebound to its only instance.
+@type_check_only
+class _EndToken(TokenBase):
     lbp: int = ...
     def nud(self, parser: Any) -> None: ...
+
+EndToken: _EndToken
 
 class IfParser:
     error_class: Any = ...

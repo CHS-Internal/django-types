@@ -2,6 +2,7 @@ from typing import Any
 
 from django.template import Node
 from django.template.base import FilterExpression, NodeList, Parser, Token
+from django.template.context import Context
 
 register: Any
 
@@ -54,14 +55,16 @@ class BlockTranslateNode(Node):
         self,
         extra_context: dict[str, FilterExpression],
         singular: list[Token],
-        plural: list[Token] = ...,
-        countervar: str | None = ...,
-        counter: FilterExpression | None = ...,
-        message_context: FilterExpression | None = ...,
-        trimmed: bool = ...,
-        asvar: str | None = ...,
+        plural: list[Token] | None = None,
+        countervar: str | None = None,
+        counter: FilterExpression | None = None,
+        message_context: FilterExpression | None = None,
+        trimmed: bool = False,
+        asvar: str | None = None,
+        tag_name: str = "blocktranslate",
     ) -> None: ...
     def render_token_list(self, tokens: list[Token]) -> tuple[str, list[str]]: ...
+    def render(self, context: Context, nested: bool = False) -> str: ...
 
 class LanguageNode(Node):
     nodelist: NodeList = ...
