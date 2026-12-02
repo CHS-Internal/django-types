@@ -11,7 +11,6 @@ from django.template.context import RequestContext
 from django.utils.safestring import SafeText
 
 register: Any
-DOT: str
 
 def paginator_number(cl: ChangeList, i: int) -> SafeText: ...
 def pagination(cl: ChangeList) -> dict[str, Iterable[Any]]: ...

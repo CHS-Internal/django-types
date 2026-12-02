@@ -14,10 +14,11 @@ class InclusionAdminNode(InclusionNode):
     template_name: str = ...
     def __init__(
         self,
+        name: str,
         parser: Parser,
         token: Token,
         func: Callable[..., Any],
         template_name: str,
-        takes_context: bool = ...,
+        takes_context: bool = True,
     ) -> None: ...
     def render(self, context: Context) -> SafeText: ...
