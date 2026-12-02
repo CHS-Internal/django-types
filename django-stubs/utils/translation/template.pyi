@@ -1,5 +1,6 @@
 from typing import Any
 
+TRANSLATOR_COMMENT_MARK: str
 dot_re: Any
 
 def blankout(src: str, char: str) -> str: ...
@@ -11,4 +12,4 @@ endblock_re: Any
 plural_re: Any
 constant_re: Any
 
-def templatize(src: str, origin: str = ...) -> str: ...
+def templatize(src: str, origin: str | None = None) -> str: ...

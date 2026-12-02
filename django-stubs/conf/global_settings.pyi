@@ -131,6 +131,9 @@ TEMPLATES: list[dict[str, Any]] = ...
 # Default form rendering class.
 FORM_RENDERER: str
 
+# Deprecated in 6.1: restores the old "---------" blank choice label.
+USE_BLANK_CHOICE_DASH: bool
+
 # Default email address to use for various automated correspondence from
 # the site managers.
 DEFAULT_FROM_EMAIL: str

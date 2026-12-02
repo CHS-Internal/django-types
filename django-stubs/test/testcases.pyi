@@ -3,7 +3,7 @@ import unittest
 from collections.abc import Callable, Generator, Iterable
 from contextlib import contextmanager
 from types import TracebackType
-from typing import Any, ClassVar, TypeVar, overload
+from typing import Any, TypeVar, overload
 
 from django.core.exceptions import ImproperlyConfigured
 from django.core.handlers.wsgi import WSGIHandler
@@ -13,12 +13,16 @@ from django.db.backends.sqlite3.base import DatabaseWrapper
 from django.db.models import Model
 from django.db.models.query import QuerySet
 from django.forms.fields import EmailField
+from django.forms.forms import BaseForm
+from django.forms.formsets import BaseFormSet
 from django.http.response import HttpResponse, HttpResponseBase
 from django.template.base import Template
-from django.test.client import Client
+from django.test.client import AsyncClient, Client
 from django.test.utils import CaptureQueriesContext, ContextList
-from django.utils.functional import _StrOrPromise
+from django.utils.functional import _StrOrPromise, classproperty
 from django.utils.safestring import SafeText
+
+__all__ = ("SimpleTestCase", "TestCase", "TransactionTestCase", "skipIfDBFeature", "skipUnlessDBFeature")
 
 class _AssertNumQueriesContext(CaptureQueriesContext):
     test_case: SimpleTestCase = ...
@@ -28,13 +32,15 @@ class _AssertNumQueriesContext(CaptureQueriesContext):
 class _AssertTemplateUsedContext:
     test_case: SimpleTestCase = ...
     template_name: str = ...
+    msg_prefix: str
+    count: int | None
     rendered_templates: list[Template] = ...
-    rendered_template_names: list[str] = ...
     context: ContextList = ...
-    def __init__(self, test_case: Any, template_name: Any) -> None: ...
+    def __init__(self, test_case: Any, template_name: Any, msg_prefix: str = "", count: int | None = None) -> None: ...
     def on_template_render(self, sender: Any, signal: Any, template: Any, context: Any, **kwargs: Any) -> None: ...
+    @property
+    def rendered_template_names(self) -> list[str]: ...
     def test(self) -> Any: ...
-    def message(self) -> Any: ...
     def __enter__(self) -> Any: ...
     def __exit__(
         self,
@@ -54,10 +60,14 @@ class _CursorFailure:
 class SimpleTestCase(unittest.TestCase):
     client_class: Any = ...
     client: Client
+    async_client_class: Any = ...
+    async_client: AsyncClient
     allow_database_queries: bool = ...
     # TODO: str -> Literal['__all__']
     databases: set[str] | str = ...
     def __call__(self, result: unittest.TestResult | None = ...) -> None: ...
+    @classmethod
+    def ensure_connection_patch_method(cls) -> Callable[..., Any]: ...
     def settings(self, **kwargs: Any) -> Any: ...
     def modify_settings(self, **kwargs: Any) -> Any: ...
     def assertRedirects(
@@ -69,6 +79,7 @@ class SimpleTestCase(unittest.TestCase):
         msg_prefix: str = ...,
         fetch_redirect_response: bool = ...,
     ) -> None: ...
+    def assertURLEqual(self, url1: _StrOrPromise, url2: _StrOrPromise, msg_prefix: str = "") -> None: ...
     def assertContains(
         self,
         response: HttpResponseBase,
@@ -88,20 +99,18 @@ class SimpleTestCase(unittest.TestCase):
     ) -> None: ...
     def assertFormError(
         self,
-        response: HttpResponse,
-        form: str,
+        form: BaseForm,
         field: str | None,
         errors: list[str] | str,
-        msg_prefix: str = ...,
+        msg_prefix: str = "",
     ) -> None: ...
-    def assertFormsetError(
+    def assertFormSetError(
         self,
-        response: HttpResponse,
-        formset: str,
+        formset: BaseFormSet[Any],
         form_index: int | None,
         field: str | None,
         errors: list[str] | str,
-        msg_prefix: str = ...,
+        msg_prefix: str = "",
     ) -> None: ...
     def assertTemplateUsed(
         self,
@@ -112,7 +121,7 @@ class SimpleTestCase(unittest.TestCase):
     ) -> _AssertTemplateUsedContext | None: ...
     def assertTemplateNotUsed(
         self,
-        response: HttpResponse | str = ...,
+        response: HttpResponse | str | None = None,
         template_name: str | None = ...,
         msg_prefix: str = ...,
     ) -> _AssertTemplateNotUsedContext | None: ...
@@ -140,6 +149,7 @@ class SimpleTestCase(unittest.TestCase):
         count: int | None = ...,
         msg_prefix: str = ...,
     ) -> None: ...
+    def assertNotInHTML(self, needle: str, haystack: SafeText, msg_prefix: str = "") -> None: ...
     def assertJSONEqual(
         self,
         raw: str | bytes | bytearray,
@@ -170,37 +180,18 @@ class TransactionTestCase(SimpleTestCase):
         self,
         qs: QuerySet[_M],
         values: Iterable[_T],
-        transform: Callable[[_M], _T] = ...,
-        ordered: bool = ...,
-        msg: str | None = ...,
+        transform: Callable[[_M], _T] | None = None,
+        ordered: bool = True,
+        msg: str | None = None,
     ) -> None: ...
     @overload
     def assertQuerySetEqual(  # pyright: ignore[reportOverlappingOverload]
         self,
         qs: QuerySet[_M, _R],
         values: Iterable[_T],
-        transform: Callable[[_R], _T] = ...,
-        ordered: bool = ...,
-        msg: str | None = ...,
-    ) -> None: ...
-    # Deprecated alias to assertQuerySetEqual
-    @overload
-    def assertQuerysetEqual(
-        self,
-        qs: QuerySet[_M],
-        values: Iterable[_T],
-        transform: Callable[[_M], _T] = ...,
-        ordered: bool = ...,
-        msg: str | None = ...,
-    ) -> None: ...
-    @overload
-    def assertQuerysetEqual(  # pyright: ignore[reportOverlappingOverload]
-        self,
-        qs: QuerySet[_M, _R],
-        values: Iterable[_T],
-        transform: Callable[[_R], _T] = ...,
-        ordered: bool = ...,
-        msg: str | None = ...,
+        transform: Callable[[_R], _T] | None = None,
+        ordered: bool = True,
+        msg: str | None = None,
     ) -> None: ...
     @overload
     def assertNumQueries(
@@ -224,7 +215,7 @@ class CheckCondition:
     conditions: tuple[tuple[Callable[..., Any], str]] = ...
     def __init__(self, *conditions: Any) -> None: ...
     def add_condition(self, condition: Callable[..., Any], reason: str) -> CheckCondition: ...
-    def __get__(self, instance: None, cls: type[TransactionTestCase] = ...) -> bool: ...
+    def __get__(self, instance: None, cls: type[TransactionTestCase] | None = None) -> bool: ...
 
 def skipIfDBFeature(*features: Any) -> Callable[..., Any]: ...
 def skipUnlessDBFeature(*features: Any) -> Callable[..., Any]: ...
@@ -254,18 +245,22 @@ class LiveServerThread(threading.Thread):
     error: ImproperlyConfigured | None = ...
     static_handler: type[WSGIHandler] = ...
     connections_override: dict[str, Any] = ...
+    server_class: type[ThreadedWSGIServer]
     def __init__(
         self,
         host: str,
         static_handler: type[WSGIHandler],
-        connections_override: dict[str, DatabaseWrapper] = ...,
-        port: int = ...,
+        connections_override: dict[str, DatabaseWrapper] | None = None,
+        port: int = 0,
     ) -> None: ...
     httpd: ThreadedWSGIServer = ...
     def terminate(self) -> None: ...
 
 class LiveServerTestCase(TransactionTestCase):
-    live_server_url: ClassVar[str]
+    @classproperty
+    def live_server_url(cls) -> str: ...
+    @classproperty
+    def allowed_host(cls) -> str: ...
     host: str = ...
     port: int = ...
     server_thread_class: type[Any] = ...
@@ -276,7 +271,5 @@ class SerializeMixin:
     lockfile: Any = ...
     @classmethod
     def setUpClass(cls) -> None: ...
-    @classmethod
-    def tearDownClass(cls) -> None: ...
 
-def connections_support_transactions() -> bool: ...
+def connections_support_transactions(aliases: Iterable[str] | None = None) -> bool: ...

@@ -15,6 +15,16 @@ from django.http.request import HttpRequest
 from django.http.response import HttpResponse, HttpResponseBase
 from django.utils.functional import _StrOrPromise
 
+__all__ = (
+    "AsyncClient",
+    "AsyncRequestFactory",
+    "Client",
+    "RedirectCycleError",
+    "RequestFactory",
+    "encode_file",
+    "encode_multipart",
+)
+
 _T = TypeVar("_T")
 
 BOUNDARY: str
@@ -30,7 +40,7 @@ class RedirectCycleError(Exception):
 
 class FakePayload(IOBase):
     read_started: bool
-    def __init__(self, content: bytes | str | None = ...) -> None: ...
+    def __init__(self, initial_bytes: bytes | str | None = None) -> None: ...
     def __len__(self) -> int: ...
     def read(self, size: int = ..., /) -> bytes: ...
     def readline(self, size: int | None = ..., /) -> bytes: ...
@@ -67,7 +77,8 @@ class RequestFactory:
         self,
         *,
         json_encoder: type[JSONEncoder] = ...,
-        headers: Mapping[str, Any] | None = ...,
+        headers: Mapping[str, Any] | None = None,
+        query_params: Mapping[str, Any] | None = None,
         **defaults: Any,
     ) -> None: ...
     def request(self, **request: Any) -> WSGIRequest: ...

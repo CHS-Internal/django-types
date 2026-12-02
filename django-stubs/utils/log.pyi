@@ -14,9 +14,16 @@ def configure_logging(logging_config: str, logging_settings: dict[str, Any]) -> 
 class AdminEmailHandler(logging.Handler):
     include_html: bool = ...
     email_backend: str | None = ...
-    def __init__(self, include_html: bool = ..., email_backend: str | None = ...) -> None: ...
+    using: str | None
+    reporter_class: type[Any]
+    def __init__(
+        self,
+        include_html: bool = False,
+        email_backend: str | None = None,
+        reporter_class: str | None = None,
+        using: str | None = None,
+    ) -> None: ...
     def send_mail(self, subject: _StrOrPromise, message: _StrOrPromise, *args: Any, **kwargs: Any) -> None: ...
-    def connection(self) -> Any: ...
     def format_subject(self, subject: str) -> str: ...
 
 class CallbackFilter(logging.Filter):
@@ -36,12 +43,22 @@ class ServerFormatter(logging.Formatter):
     def __init__(self, *args: Any, **kwargs: Any) -> None: ...
     def uses_server_time(self) -> bool: ...
 
+def log_message(
+    logger: logging.Logger,
+    message: str,
+    *args: Any,
+    level: str | None = None,
+    status_code: int | None = None,
+    request: Any | None = None,
+    exception: BaseException | None = None,
+    **extra: Any,
+) -> None: ...
 def log_response(
     message: str,
     *args: Any,
-    response: Any | None = ...,
-    request: Any | None = ...,
-    logger: Any = ...,
-    level: Any | None = ...,
-    exc_info: Any | None = ...,
+    response: Any | None = None,
+    request: Any | None = None,
+    logger: logging.Logger = ...,
+    level: str | None = None,
+    exception: BaseException | None = None,
 ) -> None: ...

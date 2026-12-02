@@ -1,7 +1,8 @@
 from xml.sax.saxutils import XMLGenerator
 from xml.sax.xmlreader import AttributesImpl
 
-class UnserializableContentError(ValueError): ...
+class UnserializableContentError(ValueError):
+    def __init__(self, msg: str = "Control characters are not supported in XML 1.0") -> None: ...
 
 class SimplerXMLGenerator(XMLGenerator):
     def addQuickElement(

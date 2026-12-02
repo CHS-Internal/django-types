@@ -26,6 +26,7 @@ def redirect(
     *args: Any,
     permanent: Literal[True],
     preserve_request: bool = False,
+    max_length: int | None = 16384,
     **kwargs: Any,
 ) -> HttpResponsePermanentRedirect: ...
 @overload
@@ -34,11 +35,17 @@ def redirect(
     *args: Any,
     permanent: Literal[False] = False,
     preserve_request: bool = False,
+    max_length: int | None = 16384,
     **kwargs: Any,
 ) -> HttpResponseRedirect: ...
 @overload
 def redirect(
-    to: Callable[..., Any] | str | SupportsGetAbsoluteUrl, *args: Any, permanent: bool, **kwargs: Any
+    to: Callable[..., Any] | str | SupportsGetAbsoluteUrl,
+    *args: Any,
+    permanent: bool,
+    preserve_request: bool = False,
+    max_length: int | None = 16384,
+    **kwargs: Any,
 ) -> HttpResponseRedirect | HttpResponsePermanentRedirect: ...
 
 _T = TypeVar("_T", bound=Model)

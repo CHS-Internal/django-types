@@ -29,13 +29,13 @@ _R = TypeVar("_R")
 
 @dataclass(kw_only=True)
 class Task(Generic[_P, _R]):
-    priority: int
     # Loose: `_P` excludes `TaskContext` when `takes_context=True`, so `func` may have an extra leading param.
     func: Callable[..., _R]
-    backend: str
-    queue_name: str
-    run_after: datetime | None
-    takes_context: bool = ...
+    priority: int = ...
+    backend: str = ...
+    queue_name: str = ...
+    run_after: datetime | None = None
+    takes_context: bool = False
     def __post_init__(self) -> None: ...
     @property
     def name(self) -> str: ...
@@ -77,6 +77,7 @@ def task(
 ) -> Task[_P, _R]: ...
 @overload
 def task(
+    function: None = None,
     *,
     priority: int | None = None,
     queue_name: str | None = None,
@@ -85,6 +86,7 @@ def task(
 ) -> Callable[[Callable[Concatenate[TaskContext[Any, Any], _P], _R]], Task[_P, _R]]: ...
 @overload
 def task(
+    function: None = None,
     *,
     priority: int | None = None,
     queue_name: str | None = None,
