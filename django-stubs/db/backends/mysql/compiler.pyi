@@ -1,14 +1,21 @@
 from typing import Any
 
-from django.db.models.sql import compiler as compiler
+from django.db.models.sql.compiler import SQLAggregateCompiler as SQLAggregateCompiler
+from django.db.models.sql.compiler import SQLCompiler as SQLCompiler
+from django.db.models.sql.compiler import SQLDeleteCompiler as BaseSQLDeleteCompiler
+from django.db.models.sql.compiler import SQLInsertCompiler as SQLInsertCompiler
+from django.db.models.sql.compiler import SQLUpdateCompiler as BaseSQLUpdateCompiler
 
-class SQLCompiler(compiler.SQLCompiler):
-    def as_subquery_condition(self, alias: Any, columns: Any, compiler: Any) -> Any: ...
+__all__ = [
+    "SQLAggregateCompiler",
+    "SQLCompiler",
+    "SQLDeleteCompiler",
+    "SQLInsertCompiler",
+    "SQLUpdateCompiler",
+]
 
-class SQLInsertCompiler(compiler.SQLInsertCompiler, SQLCompiler): ...
-
-class SQLDeleteCompiler(compiler.SQLDeleteCompiler, SQLCompiler):
+class SQLDeleteCompiler(BaseSQLDeleteCompiler):
     def as_sql(self) -> Any: ...  # type: ignore [override]
 
-class SQLUpdateCompiler(compiler.SQLUpdateCompiler, SQLCompiler): ...
-class SQLAggregateCompiler(compiler.SQLAggregateCompiler, SQLCompiler): ...
+class SQLUpdateCompiler(BaseSQLUpdateCompiler):
+    def as_sql(self) -> Any: ...  # type: ignore [override]

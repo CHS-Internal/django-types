@@ -1,12 +1,10 @@
 from typing import Any
 
+from django.conf import SettingsReference as SettingsReference
 from django.db.migrations.migration import Migration
 from django.db.migrations.operations.base import Operation
 from django.db.migrations.operations.models import CreateModel
 from django.db.migrations.serializer import BaseSerializer
-
-class SettingsReference(str):
-    def __init__(self, value: str, setting_name: str) -> None: ...
 
 class OperationWriter:
     operation: CreateModel = ...
@@ -37,4 +35,5 @@ class MigrationWriter:
     @classmethod
     def unregister_serializer(cls, type_: type) -> None: ...
 
+MIGRATION_HEADER_TEMPLATE: str
 MIGRATION_TEMPLATE: str

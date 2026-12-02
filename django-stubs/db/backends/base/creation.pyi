@@ -5,14 +5,17 @@ from django.db.backends.base.base import BaseDatabaseWrapper
 TEST_DATABASE_PREFIX: str
 
 class BaseDatabaseCreation:
+    destroy_test_db_connection_close_method: str | None = ...
     connection: Any = ...
     def __init__(self, connection: BaseDatabaseWrapper) -> None: ...
+    def __del__(self) -> None: ...
+    def log(self, msg: str) -> None: ...
     def create_test_db(
         self,
-        verbosity: int = ...,
-        autoclobber: bool = ...,
-        serialize: bool = ...,
-        keepdb: bool = ...,
+        verbosity: int = 1,
+        autoclobber: bool = False,
+        serialize: bool | None = None,
+        keepdb: bool = False,
     ) -> str: ...
     def set_as_test_mirror(
         self,
@@ -23,17 +26,19 @@ class BaseDatabaseCreation:
     def clone_test_db(
         self,
         suffix: Any,
-        verbosity: int = ...,
-        autoclobber: bool = ...,
-        keepdb: bool = ...,
+        verbosity: int = 1,
+        autoclobber: bool = False,
+        keepdb: bool = False,
     ) -> None: ...
     def get_test_db_clone_settings(self, suffix: Any) -> Any: ...
     def destroy_test_db(
         self,
-        old_database_name: str = ...,
-        verbosity: int = ...,
-        keepdb: bool = ...,
-        suffix: None = ...,
+        old_database_name: str | None = None,
+        verbosity: int = 1,
+        keepdb: bool = False,
+        suffix: str | None = None,
     ) -> None: ...
-    def sql_table_creation_suffix(self) -> Any: ...
+    def mark_expected_failures_and_skips(self) -> None: ...
+    def sql_table_creation_suffix(self) -> str: ...
     def test_db_signature(self) -> tuple[str, str, str, str]: ...
+    def setup_worker_connection(self, _worker_id: int) -> None: ...

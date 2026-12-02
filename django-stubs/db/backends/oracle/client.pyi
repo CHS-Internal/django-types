@@ -1,7 +1,8 @@
-from typing import ClassVar
+from typing import Any
 
 from django.db.backends.base.client import BaseDatabaseClient as BaseDatabaseClient
 
 class DatabaseClient(BaseDatabaseClient):
-    executable_name: ClassVar[str]
     wrapper_name: str = ...
+    @staticmethod
+    def connect_string(settings_dict: dict[str, Any]) -> str: ...

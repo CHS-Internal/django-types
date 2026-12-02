@@ -4,9 +4,11 @@ from typing import Any, ClassVar
 from django.db.backends.base.base import BaseDatabaseWrapper
 
 class BaseDatabaseClient:
+    # None at runtime; kept str because contrib.gis spatialite narrows it to ClassVar[str].
     executable_name: ClassVar[str]
     connection: BaseDatabaseWrapper
     def __init__(self, connection: BaseDatabaseWrapper) -> None: ...
+    def __del__(self) -> None: ...
     @classmethod
     def settings_to_cmd_args_env(
         cls, settings_dict: dict[str, Any], parameters: list[str]
