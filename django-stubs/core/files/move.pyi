@@ -1,3 +1,5 @@
+__all__ = ["file_move_safe"]
+
 def file_move_safe(
     old_file_name: str,
     new_file_name: str,

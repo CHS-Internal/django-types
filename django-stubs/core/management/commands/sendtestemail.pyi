@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.core.mail import mail_admins as mail_admins
 from django.core.mail import mail_managers as mail_managers
 from django.core.mail import send_mail as send_mail
@@ -6,3 +8,4 @@ from django.utils import timezone as timezone
 
 class Command(BaseCommand):
     missing_args_message: str = ...
+    def handle(self, *args: Any, using: str | None = None, **kwargs: Any) -> None: ...
