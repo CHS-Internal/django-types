@@ -1,6 +1,6 @@
 import logging
 from collections.abc import Callable, Iterator, Mapping, Sequence
-from typing import Any, Generic, NamedTuple, TypeVar
+from typing import Any, ClassVar, Generic, NamedTuple, TypeVar
 
 import django.utils.tree as tree
 from django.db.models.base import Model
@@ -76,6 +76,8 @@ class class_or_instance_method(Generic[_R]):
 
 class RegisterLookupMixin:
     lookup_name: str
+    # Set on each subclass by register_class_lookup, never on the mixin itself.
+    class_lookups: ClassVar[dict[str, Any]]
     # get_lookups/register_lookup/_unregister_lookup are class_or_instance_method at runtime;
     # a classmethod types both the class and the instance call.
     @classmethod

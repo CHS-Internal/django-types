@@ -78,6 +78,8 @@ from .text import StrIndex as StrIndex
 from .text import Substr as Substr
 from .text import Trim as Trim
 from .text import Upper as Upper
+from .uuid import UUID4 as UUID4
+from .uuid import UUID7 as UUID7
 from .window import CumeDist as CumeDist
 from .window import DenseRank as DenseRank
 from .window import FirstValue as FirstValue
@@ -98,6 +100,8 @@ __all__ = [
     "SHA256",
     "SHA384",
     "SHA512",
+    "UUID4",
+    "UUID7",
     "ACos",
     "ASin",
     "ATan",

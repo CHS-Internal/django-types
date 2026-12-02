@@ -22,3 +22,17 @@ class Ntile(Func):
 class PercentRank(Func): ...
 class Rank(Func): ...
 class RowNumber(Func): ...
+
+__all__ = [
+    "CumeDist",
+    "DenseRank",
+    "FirstValue",
+    "Lag",
+    "LastValue",
+    "Lead",
+    "NthValue",
+    "Ntile",
+    "PercentRank",
+    "Rank",
+    "RowNumber",
+]

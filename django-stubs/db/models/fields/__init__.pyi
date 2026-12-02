@@ -125,7 +125,6 @@ class Field(RegisterLookupMixin, Generic[_ST, _GT]):
     non_db_attrs: tuple[str, ...]
     generated: bool
     descriptor_class: type[Any]
-    class_lookups: ClassVar[dict[str, Any]]
     # Constructor typing lives in each field's __new__ overloads; a precise __init__ here
     # would be checked by ty for every subclass without its own __init__ (ArrayField, GIS, ...).
     def __init__(self, *args: Any, **kwargs: Any) -> None: ...
