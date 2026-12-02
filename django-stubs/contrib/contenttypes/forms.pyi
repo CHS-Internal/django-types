@@ -38,4 +38,6 @@ def generic_inlineformset_factory(
     for_concrete_model: bool = ...,
     min_num: Any | None = ...,
     validate_min: bool = ...,
+    absolute_max: int | None = None,
+    can_delete_extra: bool = True,
 ) -> Any: ...

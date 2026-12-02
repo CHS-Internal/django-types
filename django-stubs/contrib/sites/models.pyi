@@ -14,6 +14,7 @@ class SiteManager(models.Manager[_SiteT]):
     def get_by_natural_key(self, domain: str) -> _SiteT: ...
 
 class Site(models.Model):
+    id: int
     objects: ClassVar[SiteManager[Self]]
 
     domain = models.CharField(max_length=100)
