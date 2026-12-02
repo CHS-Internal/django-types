@@ -14,6 +14,11 @@ class CsOperation(GEOSFuncFactory):
     restype: Any = ...
     def __init__(self, *args: Any, ordinate: bool = ..., get: bool = ..., **kwargs: Any) -> None: ...
 
+class CsUnaryPredicate(GEOSFuncFactory):
+    argtypes: Any = ...
+    restype: Any = ...
+    errcheck: Any = ...
+
 class CsOutput(GEOSFuncFactory):
     restype: Any = ...
     @staticmethod
@@ -27,9 +32,12 @@ cs_setordinate: Any
 cs_getx: Any
 cs_gety: Any
 cs_getz: Any
+cs_getm: Any
 cs_setx: Any
 cs_sety: Any
 cs_setz: Any
+cs_setm: Any
 cs_getsize: Any
 cs_getdims: Any
+cs_hasm: Any
 cs_is_ccw: Any

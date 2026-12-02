@@ -2,7 +2,8 @@ from typing import Any
 
 from django.db.models import Lookup, Transform
 
-class RasterBandTransform(Transform): ...
+class RasterBandTransform(Transform):
+    def as_sql(self, compiler: Any, connection: Any) -> Any: ...  # type: ignore[override]
 
 class GISLookup(Lookup[Any]):
     sql_template: Any = ...

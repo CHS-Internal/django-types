@@ -21,6 +21,7 @@ class StringFromGeom(GEOSFuncFactory):
     restype: Any = ...
     errcheck: Any = ...
 
+geos_makevalid: Any
 geos_normalize: Any
 geos_type: Any
 geos_typeid: Any

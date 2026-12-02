@@ -11,6 +11,7 @@ class BinaryPredicate(UnaryPredicate):
     argtypes: Any = ...
 
 geos_hasz: Any
+geos_hasm: Any
 geos_isclosed: Any
 geos_isempty: Any
 geos_isring: Any
@@ -22,6 +23,7 @@ geos_crosses: Any
 geos_disjoint: Any
 geos_equals: Any
 geos_equalsexact: Any
+geos_equalsidentical: Any
 geos_intersects: Any
 geos_overlaps: Any
 geos_relatepattern: Any

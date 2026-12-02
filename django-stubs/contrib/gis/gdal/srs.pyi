@@ -3,6 +3,10 @@ from typing import Any, cast
 
 from django.contrib.gis.gdal.base import GDALBase
 
+papsz_options: list[bytes | None]
+# A ctypes c_char_p array built from papsz_options.
+PAPSZ_OPTIONS: Any
+
 class AxisOrder(IntEnum):
     TRADITIONAL = cast(int, ...)
     AUTHORITY = cast(int, ...)
@@ -59,7 +63,11 @@ class SpatialReference(GDALBase):
     @property
     def proj(self) -> Any: ...
     @property
+    def pretty_wkt(self) -> str: ...
+    @property
     def proj4(self) -> Any: ...
+    @property
+    def xml(self) -> str: ...
 
 class CoordTransform(GDALBase):
     destructor: Any = ...
