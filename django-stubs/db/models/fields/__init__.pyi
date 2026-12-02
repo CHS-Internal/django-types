@@ -17,7 +17,44 @@ from django.utils.choices import _Choice, _ChoiceNamedGroup, _ChoicesCallable
 from django.utils.functional import _StrOrPromise, cached_property
 from typing_extensions import Self, TypeVar
 
+__all__ = [
+    "BLANK_CHOICE_DASH",
+    "BLANK_CHOICE_LABEL",
+    "NOT_PROVIDED",
+    "AutoField",
+    "BigAutoField",
+    "BigIntegerField",
+    "BinaryField",
+    "BooleanField",
+    "CharField",
+    "CommaSeparatedIntegerField",
+    "DateField",
+    "DateTimeField",
+    "DecimalField",
+    "DurationField",
+    "EmailField",
+    "Empty",
+    "Field",
+    "FilePathField",
+    "FloatField",
+    "GenericIPAddressField",
+    "IPAddressField",
+    "IntegerField",
+    "NullBooleanField",
+    "PositiveBigIntegerField",
+    "PositiveIntegerField",
+    "PositiveSmallIntegerField",
+    "SlugField",
+    "SmallAutoField",
+    "SmallIntegerField",
+    "TextField",
+    "TimeField",
+    "URLField",
+    "UUIDField",
+]
+
 BLANK_CHOICE_DASH: list[tuple[str, str]] = ...
+BLANK_CHOICE_LABEL: _StrOrPromise
 
 _ChoicesMapping: TypeAlias = Mapping[Any, _StrOrPromise | Mapping[Any, _StrOrPromise]]
 _LiteralFieldChoices: TypeAlias = Iterable[_Choice | _ChoiceNamedGroup] | _ChoicesMapping
@@ -79,6 +116,19 @@ class Field(RegisterLookupMixin, Generic[_ST, _GT]):
     default: Any
     db_default: Any
     default_error_messages: ClassVar[_ErrorMessagesDict]
+    empty_values: list[Any]
+    creation_counter: int
+    auto_creation_counter: int
+    default_validators: list[_ValidatorCallable]
+    system_check_deprecated_details: dict[str, Any] | None
+    system_check_removed_details: dict[str, Any] | None
+    non_db_attrs: tuple[str, ...]
+    generated: bool
+    descriptor_class: type[Any]
+    class_lookups: ClassVar[dict[str, Any]]
+    # Constructor typing lives in each field's __new__ overloads; a precise __init__ here
+    # would be checked by ty for every subclass without its own __init__ (ArrayField, GIS, ...).
+    def __init__(self, *args: Any, **kwargs: Any) -> None: ...
     def __set__(self, instance: Any, value: _ST) -> None: ...
     # class access
     @overload
@@ -90,28 +140,55 @@ class Field(RegisterLookupMixin, Generic[_ST, _GT]):
     @overload
     def __get__(self, instance: Any, owner: Any) -> Self: ...
     def deconstruct(self) -> Any: ...
+    def clone(self) -> Self: ...
+    def __lt__(self, other: Any) -> bool: ...
+    def __le__(self, other: Any) -> bool: ...
+    def __gt__(self, other: Any) -> bool: ...
+    def __ge__(self, other: Any) -> bool: ...
+    def __deepcopy__(self, memodict: dict[int, Any]) -> Self: ...
+    def __copy__(self) -> Self: ...
+    def get_pk_value_on_save(self, instance: Model) -> Any: ...
+    def select_format(self, compiler: Any, sql: str, params: Any) -> tuple[str, Any]: ...
     def set_attributes_from_name(self, name: str) -> None: ...
+    def db_type_parameters(self, connection: Any) -> Any: ...
+    def db_check(self, connection: Any) -> str | None: ...
     def db_type(self, connection: Any) -> str: ...
+    def rel_db_type(self, connection: Any) -> str | None: ...
+    def cast_db_type(self, connection: Any) -> str | None: ...
     def db_parameters(self, connection: Any) -> dict[str, str]: ...
+    def db_type_suffix(self, connection: Any) -> str | None: ...
+    def get_db_converters(self, connection: Any) -> list[Callable[..., Any]]: ...
+    @cached_property
+    def unique(self) -> bool: ...
+    @property
+    def db_tablespace(self) -> str | None: ...
+    @property
+    def db_returning(self) -> bool: ...
+    def get_filter_kwargs_for_object(self, obj: Model) -> dict[str, Any]: ...
+    def get_attname_column(self) -> tuple[str, str | None]: ...
     def pre_save(self, model_instance: Model, add: bool) -> Any: ...
     def get_prep_value(self, value: Any) -> Any: ...
-    def get_db_prep_value(self, value: Any, connection: Any, prepared: bool) -> Any: ...
+    def get_db_prep_value(self, value: Any, connection: Any, prepared: bool = False) -> Any: ...
     def get_db_prep_save(self, value: Any, connection: Any) -> Any: ...
     def get_internal_type(self) -> str: ...
-    # TODO: plugin support
     def formfield(self, **kwargs: Any) -> Any: ...
     def save_form_data(self, instance: Model, data: Any) -> None: ...
-    def contribute_to_class(self, cls: type[Model], name: str, private_only: bool = ...) -> None: ...
+    def contribute_to_class(self, cls: type[Model], name: str, private_only: bool = False) -> None: ...
     def to_python(self, value: Any) -> Any: ...
     def clean(self, value: Any, model_instance: Model | None) -> Any: ...
     def get_choices(
         self,
-        include_blank: bool = ...,
-        blank_choice: _Choice = ...,
-        limit_choices_to: Any | None = ...,
-        ordering: Sequence[str] = ...,
+        include_blank: bool = True,
+        blank_choice: Sequence[_Choice] | None = None,
+        limit_choices_to: Any | None = None,
+        ordering: Sequence[str] = (),
     ) -> Sequence[_Choice | _ChoiceNamedGroup]: ...
+    def value_to_string(self, obj: Model) -> str: ...
+    @property
+    def flatchoices(self) -> list[_Choice]: ...
+    def slice_expression(self, expression: Any, start: int, length: int | None) -> Func: ...
     def has_default(self) -> bool: ...
+    def has_db_default(self) -> bool: ...
     def get_default(self) -> Any: ...
     def check(self, **kwargs: Any) -> list[CheckMessage]: ...
     @cached_property
@@ -125,7 +202,6 @@ class Field(RegisterLookupMixin, Generic[_ST, _GT]):
     def cached_col(self) -> Col: ...
     def value_from_object(self, obj: Model) -> _GT: ...
     def get_attname(self) -> str: ...
-    def __init__(self, *args: Any, **kwargs: Any) -> None: ...
 
 # Defaults for _I and _C work around enum choices inference in ty.
 # https://github.com/astral-sh/ty/issues/4551
@@ -194,6 +270,7 @@ class PositiveIntegerRelDbTypeMixin:
     def rel_db_type(self, connection: Any) -> Any: ...
 
 class PositiveIntegerField(PositiveIntegerRelDbTypeMixin, IntegerField[_I]):
+    integer_field_class: ClassVar[type[IntegerField[Any]]]
     @overload
     def __new__(
         cls,
@@ -252,6 +329,7 @@ class PositiveIntegerField(PositiveIntegerRelDbTypeMixin, IntegerField[_I]):
     ) -> PositiveIntegerField[int | None]: ...
 
 class PositiveSmallIntegerField(PositiveIntegerRelDbTypeMixin, IntegerField[_I]):
+    integer_field_class: ClassVar[type[IntegerField[Any]]]
     @overload
     def __new__(
         cls,
@@ -368,6 +446,7 @@ class SmallIntegerField(IntegerField[_I]):
     ) -> SmallIntegerField[int | None]: ...
 
 class BigIntegerField(IntegerField[_I]):
+    MAX_BIGINT: ClassVar[int]
     @overload
     def __new__(
         cls,
@@ -426,6 +505,7 @@ class BigIntegerField(IntegerField[_I]):
     ) -> BigIntegerField[int | None]: ...
 
 class PositiveBigIntegerField(IntegerField[_I]):
+    integer_field_class: ClassVar[type[IntegerField[Any]]]
     @overload
     def __new__(
         cls,
@@ -549,6 +629,8 @@ class DecimalField(Field[_DEC | Combinable, _DEC], Generic[_DEC]):
     # attributes
     max_digits: int = ...
     decimal_places: int = ...
+    @cached_property
+    def context(self) -> decimal.Context: ...
     @overload
     def __new__(
         cls,
@@ -611,7 +693,14 @@ class DecimalField(Field[_DEC | Combinable, _DEC], Generic[_DEC]):
     ) -> DecimalField[decimal.Decimal | None]: ...
 
 class AutoFieldMeta(type): ...
-class AutoFieldMixin: ...
+
+class AutoFieldMixin:
+    def __init__(self, *args: Any, **kwargs: Any) -> None: ...
+    def check(self, **kwargs: Any) -> list[CheckMessage]: ...
+    def deconstruct(self) -> Any: ...
+    def validate(self, value: Any, model_instance: Model | None) -> None: ...
+    def get_db_prep_value(self, value: Any, connection: Any, prepared: bool = False) -> Any: ...
+    def get_db_prep_save(self, value: Any, connection: Any) -> Any: ...
 
 class AutoField(AutoFieldMixin, IntegerField[int], metaclass=AutoFieldMeta):
     def __new__(
@@ -706,6 +795,7 @@ class SmallAutoField(AutoFieldMixin, SmallIntegerField[int]):
 _C = TypeVar("_C", bound=str | None, default=str | None)
 
 class CharField(Field[_C | Combinable, _C], Generic[_C]):
+    db_collation: str | None
     @overload
     def __new__(
         cls,
@@ -768,6 +858,7 @@ class CharField(Field[_C | Combinable, _C], Generic[_C]):
 class CommaSeparatedIntegerField(CharField[_C]): ...
 
 class SlugField(CharField[_C]):
+    allow_unicode: bool
     @overload
     def __new__(
         cls,
@@ -950,6 +1041,7 @@ class URLField(CharField[_C]):
     ) -> URLField[str | None]: ...
 
 class TextField(Field[_C | Combinable, _C], Generic[_C]):
+    db_collation: str | None
     @overload
     def __new__(
         cls,
@@ -1135,6 +1227,8 @@ class GenericIPAddressField(
     Field[_C | ipaddress.IPv4Address | ipaddress.IPv6Address | Combinable, _C],
     Generic[_C],
 ):
+    unpack_ipv4: bool
+    protocol: str
     @overload
     def __new__(
         cls,
@@ -1198,7 +1292,8 @@ class GenericIPAddressField(
 
 _DD = TypeVar("_DD", bound=date | None)
 
-class DateTimeCheckMixin: ...
+class DateTimeCheckMixin:
+    def check(self, **kwargs: Any) -> list[CheckMessage]: ...
 
 class DateField(DateTimeCheckMixin, Field[_DD | Combinable, _DD]):
     # attributes
@@ -1535,6 +1630,7 @@ class FilePathField(Field[_C, _C], Generic[_C]):
 _BIN = TypeVar("_BIN", bound=bytes | None)
 
 class BinaryField(Field[_BIN | bytearray | memoryview, _BIN], Generic[_BIN]):
+    def get_placeholder_sql(self, value: Any, compiler: Any, connection: Any) -> tuple[str, Any]: ...
     @overload
     def __new__(
         cls,
