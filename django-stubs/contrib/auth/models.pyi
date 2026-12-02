@@ -1,6 +1,7 @@
 from collections.abc import Iterable
 from typing import Any, ClassVar, Literal, TypeAlias, TypeVar
 
+from django.contrib.admin.models import LogEntry
 from django.contrib.auth.backends import ModelBackend
 from django.contrib.auth.base_user import AbstractBaseUser as AbstractBaseUser
 from django.contrib.auth.base_user import BaseUserManager as BaseUserManager
@@ -8,7 +9,7 @@ from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
 from django.db.models.base import Model
-from django.db.models.manager import EmptyManager, ManyToManyRelatedManager
+from django.db.models.manager import EmptyManager, ManyToManyRelatedManager, RelatedManager
 from django.db.models.query import QuerySet
 from django.utils.functional import _StrOrPromise
 from typing_extensions import Never, Self
@@ -24,24 +25,32 @@ def update_last_login(sender: type[AbstractBaseUser], user: AbstractBaseUser, **
 _PermissionT = TypeVar("_PermissionT", bound=Permission)
 
 class PermissionManager(models.Manager[_PermissionT]):
+    use_in_migrations: bool
     def get_by_natural_key(self, codename: str, app_label: str, model: str) -> _PermissionT: ...
 
 class Permission(models.Model):
+    id: int
     content_type_id: int
     objects: ClassVar[PermissionManager[Self]]
 
     name = models.CharField(max_length=255)
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
     codename = models.CharField(max_length=100)
+    @property
+    def user_perm_str(self) -> str: ...
     def natural_key(self) -> tuple[str, str, str]: ...
     group_set: ManyToManyRelatedManager[Group, Permission]
+    user_set: ManyToManyRelatedManager[PermissionsMixin, Permission]
 
 _GroupT = TypeVar("_GroupT", bound=Group)
 
 class GroupManager(models.Manager[_GroupT]):
+    use_in_migrations: bool
     def get_by_natural_key(self, name: str) -> _GroupT: ...
+    async def aget_by_natural_key(self, name: str) -> _GroupT: ...
 
 class Group(models.Model):
+    id: int
     objects: ClassVar[GroupManager[Self]]
 
     name = models.CharField(max_length=150)
@@ -68,15 +77,15 @@ class UserManager(BaseUserManager[_T]):
     def create_superuser(
         self,
         username: str,
-        email: str | None,
-        password: str | None,
+        email: str | None = None,
+        password: str | None = None,
         **extra_fields: Any,
     ) -> _T: ...
     async def acreate_superuser(
         self,
         username: str,
-        email: str | None,
-        password: str | None,
+        email: str | None = None,
+        password: str | None = None,
         **extra_fields: Any,
     ) -> _T: ...
     def with_perm(
@@ -113,6 +122,8 @@ class AbstractUser(AbstractBaseUser, PermissionsMixin):
 
     class Meta(AbstractBaseUser.Meta, PermissionsMixin.Meta):
         abstract: ClassVar[bool] = True
+        verbose_name: ClassVar[_StrOrPromise]
+        verbose_name_plural: ClassVar[_StrOrPromise]
 
     username = models.CharField(max_length=150)
     first_name = models.CharField(max_length=150, blank=True)
@@ -132,7 +143,9 @@ class AbstractUser(AbstractBaseUser, PermissionsMixin):
 
     objects: ClassVar[UserManager[Self]]
 
-class User(AbstractUser): ...
+class User(AbstractUser):
+    id: int
+    logentry_set: RelatedManager[LogEntry]
 
 class AnonymousUser:
     id: None = ...
@@ -141,6 +154,7 @@ class AnonymousUser:
     is_staff: bool = ...
     is_active: bool = ...
     is_superuser: bool = ...
+    def __int__(self) -> Never: ...
     def save(self) -> Never: ...
     def delete(self) -> Never: ...
     def set_password(self, raw_password: str) -> Never: ...
@@ -150,11 +164,17 @@ class AnonymousUser:
     @property
     def user_permissions(self) -> EmptyManager[Permission]: ...
     def get_user_permissions(self, obj: _AnyUser | None = ...) -> set[str]: ...
+    async def aget_user_permissions(self, obj: _AnyUser | None = ...) -> set[str]: ...
     def get_group_permissions(self, obj: _AnyUser | None = ...) -> set[str]: ...
+    async def aget_group_permissions(self, obj: _AnyUser | None = ...) -> set[str]: ...
     def get_all_permissions(self, obj: _AnyUser | None = ...) -> set[str]: ...
+    async def aget_all_permissions(self, obj: _AnyUser | None = ...) -> set[str]: ...
     def has_perm(self, perm: str, obj: _AnyUser | None = ...) -> bool: ...
+    async def ahas_perm(self, perm: str, obj: _AnyUser | None = ...) -> bool: ...
     def has_perms(self, perm_list: Iterable[str], obj: _AnyUser | None = ...) -> bool: ...
+    async def ahas_perms(self, perm_list: Iterable[str], obj: _AnyUser | None = ...) -> bool: ...
     def has_module_perms(self, module: str) -> bool: ...
+    async def ahas_module_perms(self, module: str) -> bool: ...
     @property
     def is_anonymous(self) -> Literal[True]: ...
     @property
