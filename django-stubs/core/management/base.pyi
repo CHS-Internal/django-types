@@ -1,9 +1,11 @@
 from argparse import ArgumentParser, HelpFormatter, Namespace
 from collections.abc import Callable, Sequence
-from typing import Any, NoReturn, TextIO
+from typing import Any, Literal, NoReturn, TextIO
 
 from django.apps.config import AppConfig
 from django.core.management.color import Style
+
+ALL_CHECKS: Literal["__all__"]
 
 class CommandError(Exception):
     returncode: int
@@ -26,7 +28,8 @@ class CommandParser(ArgumentParser):
 def handle_default_options(options: Namespace) -> None: ...
 def no_translations(handle_func: Callable[..., Any]) -> Callable[..., Any]: ...
 
-class DjangoHelpFormatter(HelpFormatter): ...
+class DjangoHelpFormatter(HelpFormatter):
+    show_last: set[str]
 
 class OutputWrapper:
     @property
@@ -53,7 +56,7 @@ class BaseCommand:
     help: str
     output_transaction: bool
     requires_migrations_checks: bool
-    requires_system_checks: str
+    requires_system_checks: Sequence[str] | Literal["__all__"]
     base_stealth_options: tuple[str, ...]
     stealth_options: tuple[str, ...]
     suppressed_base_arguments: set[str]

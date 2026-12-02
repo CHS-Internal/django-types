@@ -1,3 +1,6 @@
+from collections.abc import Iterable
 from typing import Any
 
-def check_database_backends(*args: Any, **kwargs: Any) -> list[Any]: ...
+from django.core.checks.messages import CheckMessage
+
+def check_database_backends(databases: Iterable[str] | None = None, **kwargs: Any) -> list[CheckMessage]: ...

@@ -2,6 +2,13 @@ from typing import IO, Any
 
 from django.core.files.base import File
 
+__all__ = (
+    "InMemoryUploadedFile",
+    "SimpleUploadedFile",
+    "TemporaryUploadedFile",
+    "UploadedFile",
+)
+
 class UploadedFile(File):
     content_type: str | None = ...
     charset: str | None = ...
@@ -37,7 +44,7 @@ class InMemoryUploadedFile(UploadedFile):
         content_type: str | None,
         size: int | None,
         charset: str | None,
-        content_type_extra: dict[str, str] = ...,
+        content_type_extra: dict[str, str] | None = None,
     ) -> None: ...
 
 class SimpleUploadedFile(InMemoryUploadedFile):

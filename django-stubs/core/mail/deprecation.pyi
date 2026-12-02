@@ -1,4 +1,4 @@
-# RemovedInDjango70Warning: this entire file.
+# RemovedInDjango2028Warning: this entire file.
 
 from django.core.mail.backends.base import BaseEmailBackend
 

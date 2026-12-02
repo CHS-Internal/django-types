@@ -12,6 +12,5 @@ def get_exception_response(
     resolver: URLResolver,
     status_code: int,
     exception: Exception,
-    sender: None = ...,
 ) -> HttpResponse: ...
 def handle_uncaught_exception(request: Any, resolver: Any, exc_info: Any) -> Any: ...

@@ -1,21 +1,30 @@
 import socketserver
+from collections.abc import Callable
 from io import BytesIO
 from typing import Any
 from wsgiref import simple_server
 
 from django.core.handlers.wsgi import WSGIHandler, WSGIRequest
 from django.core.wsgi import get_wsgi_application as get_wsgi_application
+from django.db.backends.base.base import BaseDatabaseWrapper
+
+__all__ = ("WSGIRequestHandler", "WSGIServer")
 
 class WSGIServer(simple_server.WSGIServer):
     request_queue_size: int = ...
     address_family: Any = ...
     allow_reuse_address: Any = ...
-    def __init__(self, *args: Any, ipv6: bool = ..., allow_reuse_address: bool = ..., **kwargs: Any) -> None: ...
+    def __init__(self, *args: Any, ipv6: bool = False, allow_reuse_address: bool = True, **kwargs: Any) -> None: ...
     def handle_error(self, request: Any, client_address: Any) -> None: ...
 
-class ThreadedWSGIServer(socketserver.ThreadingMixIn, WSGIServer): ...
+class ThreadedWSGIServer(socketserver.ThreadingMixIn, WSGIServer):
+    connections_override: dict[str, BaseDatabaseWrapper] | None
+    def __init__(
+        self, *args: Any, connections_override: dict[str, BaseDatabaseWrapper] | None = None, **kwargs: Any
+    ) -> None: ...
 
 class ServerHandler(simple_server.ServerHandler):
+    def __init__(self, stdin: Any, stdout: Any, stderr: Any, environ: dict[str, Any], **kwargs: Any) -> None: ...
     def handle_error(self) -> None: ...
 
 class WSGIRequestHandler(simple_server.WSGIRequestHandler):
@@ -34,3 +43,13 @@ class WSGIRequestHandler(simple_server.WSGIRequestHandler):
     def handle(self) -> None: ...
 
 def get_internal_wsgi_application() -> WSGIHandler: ...
+def is_broken_pipe_error() -> bool: ...
+def run(
+    addr: str,
+    port: int,
+    wsgi_handler: Any,
+    ipv6: bool = False,
+    threading: bool = False,
+    on_bind: Callable[[int], object] | None = None,
+    server_cls: type[WSGIServer] = ...,
+) -> None: ...
