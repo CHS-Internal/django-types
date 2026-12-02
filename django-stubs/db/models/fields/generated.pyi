@@ -4,7 +4,7 @@ from typing import Any, Literal, TypeVar, overload
 from django.core.validators import _ValidatorCallable
 from django.db.models import Choices, Expression, ForeignObjectRel
 from django.db.models.expressions import Col, Combinable
-from django.utils.functional import _StrOrPromise
+from django.utils.functional import _StrOrPromise, cached_property
 from typing_extensions import Never
 
 from . import Field, _ChoicesFor, _ErrorMessagesMapping
@@ -13,9 +13,11 @@ from .mixins import CheckFieldDefaultMixin
 _GT = TypeVar("_GT", bound=Any | None)
 
 class GeneratedField(CheckFieldDefaultMixin, Field[Never, _GT]):
-    generated: Literal[True]
+    generated: bool
     db_returning: Literal[True]
     expression: Combinable | Expression
+    output_field: Field[Any, _GT]
+    db_persist: bool
 
     @overload
     def __new__(
@@ -82,5 +84,8 @@ class GeneratedField(CheckFieldDefaultMixin, Field[Never, _GT]):
     @property
     def cached_col(self) -> Col: ...
     def generated_sql(self, connection: Any) -> tuple[str, list[Any]]: ...
+    @cached_property
+    def referenced_fields(self) -> frozenset[Field[Any, Any]]: ...
+    def db_type_parameters(self, connection: Any) -> Any: ...
 
 __all__ = ["GeneratedField"]

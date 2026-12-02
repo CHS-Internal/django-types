@@ -1,11 +1,14 @@
 from collections.abc import Sequence
 from typing import Any
 
+from django.core.checks.messages import CheckMessage
 from django.db.backends.base.schema import BaseDatabaseSchemaEditor
 from django.db.backends.ddl_references import Statement
 from django.db.models.base import Model
 from django.db.models.expressions import BaseExpression, Combinable
 from django.db.models.query_utils import Q
+
+__all__ = ["Index"]
 
 class Index:
     model: type[Model]
@@ -31,7 +34,7 @@ class Index:
     ) -> None: ...
     @property
     def contains_expressions(self) -> bool: ...
-    def check_name(self) -> list[str]: ...
+    def check(self, model: type[Model], connection: Any) -> list[CheckMessage]: ...
     def create_sql(
         self,
         model: type[Model],

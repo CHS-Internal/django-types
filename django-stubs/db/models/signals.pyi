@@ -18,10 +18,10 @@ class ModelSignal(Signal):
     ) -> None: ...
     def disconnect(  # type: ignore[override]
         self,
-        receiver: Callable[..., Any] = ...,
-        sender: type[Model] | str | None = ...,
-        dispatch_uid: str | None = ...,
-        apps: Apps | None = ...,
+        receiver: Callable[..., Any] | None = None,
+        sender: type[Model] | str | None = None,
+        dispatch_uid: str | None = None,
+        apps: Apps | None = None,
     ) -> bool | None: ...
 
 pre_init: ModelSignal
