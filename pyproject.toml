@@ -1,6 +1,6 @@
 [project]
 name = "django-types"
-version = "0.24.0+chs.3"
+version = "0.24.0+chs.4"
 description = "Type stubs for Django"
 readme = "README.md"
 authors = [{ name = "django-types team & contributors" }]

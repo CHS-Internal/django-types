@@ -26,6 +26,9 @@ class HttpResponseBase:
     headers: ResponseHeaders
     status_code: int
     closed: bool
+    # Set by csp_override / csp_report_only_override, read by ContentSecurityPolicyMiddleware.
+    _csp_config: Mapping[str, Any]
+    _csp_ro_config: Mapping[str, Any]
     def __init__(
         self,
         content_type: str | None = ...,

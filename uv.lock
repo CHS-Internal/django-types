@@ -147,7 +147,7 @@ wheels = [
 
 [[package]]
 name = "django-types"
-version = "0.24.0+chs.3"
+version = "0.24.0+chs.4"
 source = { editable = "." }
 
 [package.dev-dependencies]

@@ -623,6 +623,8 @@ class FloatField(Field[_F | Combinable, _F], Generic[_F]):
     ) -> FloatField[float | None]: ...
 
 _DEC = TypeVar("_DEC", bound=decimal.Decimal | None)
+# DecimalField.to_python converts these, so `default=0` is fine.
+_DecimalInput: TypeAlias = decimal.Decimal | int | float | str
 
 class DecimalField(Field[_DEC | Combinable, _DEC], Generic[_DEC]):
     # attributes
@@ -644,8 +646,8 @@ class DecimalField(Field[_DEC | Combinable, _DEC], Generic[_DEC]):
         blank: bool = ...,
         null: Literal[False] = False,
         db_index: bool = ...,
-        default: _DEC | Callable[[], _DEC] | None = ...,
-        db_default: _DEC | Func | None = ...,
+        default: _DecimalInput | Callable[[], _DecimalInput] | None = ...,
+        db_default: _DecimalInput | Func | None = ...,
         editable: bool = ...,
         auto_created: bool = ...,
         serialize: bool = ...,
@@ -674,8 +676,8 @@ class DecimalField(Field[_DEC | Combinable, _DEC], Generic[_DEC]):
         blank: bool = ...,
         null: Literal[True],
         db_index: bool = ...,
-        default: _DEC | Callable[[], _DEC] = ...,
-        db_default: _DEC | Func = ...,
+        default: _DecimalInput | Callable[[], _DecimalInput | None] | None = ...,
+        db_default: _DecimalInput | Func | None = ...,
         editable: bool = ...,
         auto_created: bool = ...,
         serialize: bool = ...,
