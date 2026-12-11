@@ -16,8 +16,13 @@ class Options:
     swapped: bool
     def __init__(self, table: str) -> None: ...
 
+# The CacheEntry class __init__ builds: not a model, only the _meta a router reads.
+class _CacheEntry:
+    _meta: ClassVar[Options]
+
 class BaseDatabaseCache(BaseCache):
-    cache_model_class: Any
+    cache_model_class: type[_CacheEntry]
+    _table: str
     def __init__(self, table: str, params: dict[str, Any]) -> None: ...
 
 class DatabaseCache(BaseDatabaseCache):
