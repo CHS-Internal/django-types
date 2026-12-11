@@ -108,14 +108,16 @@ reveal_type(f.typed_null)
 
 
 def test_lazy_reference_keywords_are_still_checked() -> None:
-    """A typo in a keyword on a string-referenced FK is still an error; valid keywords still pass."""
+    """A keyword's value on a string-referenced FK is still checked; valid keywords still pass. (A
+    misspelled keyword name is not: the overloads end in `**kwargs: object` so a subclass's own
+    keywords pass through, and Django refuses the name when the model loads.)"""
     results = run_pyright(
         """\
 from django.db import models
 
 class Foo(models.Model):
     ok = models.ForeignKey("app.Thing", on_delete=models.CASCADE, related_name="foos", null=True, db_index=False)
-    bad = models.ForeignKey("app.Thing", on_delete=models.CASCADE, related_nme="foos")
+    bad = models.ForeignKey("app.Thing", on_delete=models.CASCADE, related_name=5)
 
 reveal_type(Foo().ok)
 """
