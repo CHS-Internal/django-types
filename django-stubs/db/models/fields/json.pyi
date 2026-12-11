@@ -49,6 +49,7 @@ class JSONField(CheckFieldDefaultMixin, Field[_A | Combinable, _A]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> JSONField[_A]: ...
     @overload
     def __new__(
@@ -79,6 +80,7 @@ class JSONField(CheckFieldDefaultMixin, Field[_A | Combinable, _A]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> JSONField[_A | None]: ...
 
 class DataContains(PostgresOperatorLookup):

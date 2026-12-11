@@ -49,6 +49,7 @@ class GeneratedField(CheckFieldDefaultMixin, Field[Never, _GT]):
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
         db_comment: str | None = ...,
+        **kwargs: object,
     ) -> GeneratedField[_GT]: ...
     @overload
     def __new__(
@@ -80,6 +81,7 @@ class GeneratedField(CheckFieldDefaultMixin, Field[Never, _GT]):
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
         db_comment: str | None = ...,
+        **kwargs: object,
     ) -> GeneratedField[_GT | None]: ...
     @property
     def cached_col(self) -> Col: ...

@@ -127,6 +127,7 @@ class Field(RegisterLookupMixin, Generic[_ST, _GT]):
     descriptor_class: type[Any]
     # Constructor typing lives in each field's __new__ overloads; a precise __init__ here
     # would be checked by ty for every subclass without its own __init__ (ArrayField, GIS, ...).
+    # Each overload ends in **kwargs: object so a subclass's own __init__ keywords pass through.
     def __init__(self, *args: Any, **kwargs: Any) -> None: ...
     def __set__(self, instance: Any, value: _ST) -> None: ...
     # class access
@@ -235,6 +236,7 @@ class IntegerField(Field[_I | Combinable, _I], Generic[_I]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> IntegerField[int]: ...
     @overload
     def __new__(
@@ -263,6 +265,7 @@ class IntegerField(Field[_I | Combinable, _I], Generic[_I]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> IntegerField[int | None]: ...
 
 class PositiveIntegerRelDbTypeMixin:
@@ -297,6 +300,7 @@ class PositiveIntegerField(PositiveIntegerRelDbTypeMixin, IntegerField[_I]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> PositiveIntegerField[int]: ...
     @overload
     def __new__(
@@ -325,6 +329,7 @@ class PositiveIntegerField(PositiveIntegerRelDbTypeMixin, IntegerField[_I]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> PositiveIntegerField[int | None]: ...
 
 class PositiveSmallIntegerField(PositiveIntegerRelDbTypeMixin, IntegerField[_I]):
@@ -356,6 +361,7 @@ class PositiveSmallIntegerField(PositiveIntegerRelDbTypeMixin, IntegerField[_I])
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> PositiveSmallIntegerField[int]: ...
     @overload
     def __new__(
@@ -384,6 +390,7 @@ class PositiveSmallIntegerField(PositiveIntegerRelDbTypeMixin, IntegerField[_I])
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> PositiveSmallIntegerField[int | None]: ...
 
 class SmallIntegerField(IntegerField[_I]):
@@ -414,6 +421,7 @@ class SmallIntegerField(IntegerField[_I]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> SmallIntegerField[int]: ...
     @overload
     def __new__(
@@ -442,6 +450,7 @@ class SmallIntegerField(IntegerField[_I]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> SmallIntegerField[int | None]: ...
 
 class BigIntegerField(IntegerField[_I]):
@@ -473,6 +482,7 @@ class BigIntegerField(IntegerField[_I]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> BigIntegerField[int]: ...
     @overload
     def __new__(
@@ -501,6 +511,7 @@ class BigIntegerField(IntegerField[_I]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> BigIntegerField[int | None]: ...
 
 class PositiveBigIntegerField(IntegerField[_I]):
@@ -532,6 +543,7 @@ class PositiveBigIntegerField(IntegerField[_I]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> PositiveBigIntegerField[int]: ...
     @overload
     def __new__(
@@ -560,6 +572,7 @@ class PositiveBigIntegerField(IntegerField[_I]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> PositiveBigIntegerField[int | None]: ...
 
 _F = TypeVar("_F", bound=float | None)
@@ -592,6 +605,7 @@ class FloatField(Field[_F | Combinable, _F], Generic[_F]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> FloatField[float]: ...
     @overload
     def __new__(
@@ -620,6 +634,7 @@ class FloatField(Field[_F | Combinable, _F], Generic[_F]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> FloatField[float | None]: ...
 
 _DEC = TypeVar("_DEC", bound=decimal.Decimal | None)
@@ -661,6 +676,7 @@ class DecimalField(Field[_DEC | Combinable, _DEC], Generic[_DEC]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> DecimalField[decimal.Decimal]: ...
     @overload
     def __new__(
@@ -691,6 +707,7 @@ class DecimalField(Field[_DEC | Combinable, _DEC], Generic[_DEC]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> DecimalField[decimal.Decimal | None]: ...
 
 class AutoFieldMeta(type): ...
@@ -731,6 +748,7 @@ class AutoField(AutoFieldMixin, IntegerField[int], metaclass=AutoFieldMeta):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> Self: ...
 
 class BigAutoField(AutoFieldMixin, BigIntegerField[int]):
@@ -761,6 +779,7 @@ class BigAutoField(AutoFieldMixin, BigIntegerField[int]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> Self: ...
 
 class SmallAutoField(AutoFieldMixin, SmallIntegerField[int]):
@@ -791,6 +810,7 @@ class SmallAutoField(AutoFieldMixin, SmallIntegerField[int]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> Self: ...
 
 _C = TypeVar("_C", bound=str | None, default=str | None)
@@ -825,6 +845,7 @@ class CharField(Field[_C | Combinable, _C], Generic[_C]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> CharField[str]: ...
     @overload
     def __new__(
@@ -854,6 +875,7 @@ class CharField(Field[_C | Combinable, _C], Generic[_C]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> CharField[str | None]: ...
 
 class CommaSeparatedIntegerField(CharField[_C]): ...
@@ -889,6 +911,7 @@ class SlugField(CharField[_C]):
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
         allow_unicode: bool = ...,
+        **kwargs: object,
     ) -> SlugField[str]: ...
     @overload
     def __new__(
@@ -919,6 +942,7 @@ class SlugField(CharField[_C]):
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
         allow_unicode: bool = ...,
+        **kwargs: object,
     ) -> SlugField[str | None]: ...
 
 class EmailField(CharField[_C]):
@@ -950,6 +974,7 @@ class EmailField(CharField[_C]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> EmailField[str]: ...
     @overload
     def __new__(
@@ -979,6 +1004,7 @@ class EmailField(CharField[_C]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> EmailField[str | None]: ...
 
 class URLField(CharField[_C]):
@@ -1010,6 +1036,7 @@ class URLField(CharField[_C]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> URLField[str]: ...
     @overload
     def __new__(
@@ -1039,6 +1066,7 @@ class URLField(CharField[_C]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> URLField[str | None]: ...
 
 class TextField(Field[_C | Combinable, _C], Generic[_C]):
@@ -1071,6 +1099,7 @@ class TextField(Field[_C | Combinable, _C], Generic[_C]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> TextField[str]: ...
     @overload
     def __new__(
@@ -1100,6 +1129,7 @@ class TextField(Field[_C | Combinable, _C], Generic[_C]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> TextField[str | None]: ...
 
 _B = TypeVar("_B", bound=bool | None)
@@ -1133,6 +1163,7 @@ class BooleanField(Field[_B | Combinable, _B], Generic[_B]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> BooleanField[bool]: ...
     @overload
     def __new__(
@@ -1162,6 +1193,7 @@ class BooleanField(Field[_B | Combinable, _B], Generic[_B]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> BooleanField[bool | None]: ...
 
 NullBooleanField: TypeAlias = BooleanField[bool | None]
@@ -1194,6 +1226,7 @@ class IPAddressField(Field[_C | Combinable, _C], Generic[_C]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> IPAddressField[str]: ...
     @overload
     def __new__(
@@ -1222,6 +1255,7 @@ class IPAddressField(Field[_C | Combinable, _C], Generic[_C]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> IPAddressField[str | None]: ...
 
 class GenericIPAddressField(
@@ -1259,6 +1293,7 @@ class GenericIPAddressField(
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> GenericIPAddressField[str]: ...
     @overload
     def __new__(
@@ -1289,6 +1324,7 @@ class GenericIPAddressField(
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> GenericIPAddressField[str | None]: ...
 
 _DD = TypeVar("_DD", bound=date | None)
@@ -1329,6 +1365,7 @@ class DateField(DateTimeCheckMixin, Field[_DD | Combinable, _DD]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> DateField[date]: ...
     @overload
     def __new__(
@@ -1359,6 +1396,7 @@ class DateField(DateTimeCheckMixin, Field[_DD | Combinable, _DD]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> DateField[date | None]: ...
 
 _TM = TypeVar("_TM", bound=time | None)
@@ -1396,6 +1434,7 @@ class TimeField(DateTimeCheckMixin, Field[_TM | Combinable, _TM], Generic[_TM]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> TimeField[time]: ...
     @overload
     def __new__(
@@ -1426,6 +1465,7 @@ class TimeField(DateTimeCheckMixin, Field[_TM | Combinable, _TM], Generic[_TM]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> TimeField[time | None]: ...
 
 _DT = TypeVar("_DT", bound=datetime | None)
@@ -1463,6 +1503,7 @@ class DateTimeField(DateField[_DT]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> DateTimeField[datetime]: ...
     @overload
     def __new__(
@@ -1493,6 +1534,7 @@ class DateTimeField(DateField[_DT]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> DateTimeField[datetime | None]: ...
 
 _U = TypeVar("_U", bound=uuid.UUID | None)
@@ -1525,6 +1567,7 @@ class UUIDField(Field[str | _U, _U], Generic[_U]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> UUIDField[uuid.UUID]: ...
     @overload
     def __new__(
@@ -1553,6 +1596,7 @@ class UUIDField(Field[str | _U, _U], Generic[_U]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> UUIDField[uuid.UUID | None]: ...
 
 class FilePathField(Field[_C, _C], Generic[_C]):
@@ -1593,6 +1637,7 @@ class FilePathField(Field[_C, _C], Generic[_C]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> FilePathField[str]: ...
     @overload
     def __new__(
@@ -1626,6 +1671,7 @@ class FilePathField(Field[_C, _C], Generic[_C]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> FilePathField[str | None]: ...
 
 _BIN = TypeVar("_BIN", bound=bytes | None)
@@ -1659,6 +1705,7 @@ class BinaryField(Field[_BIN | bytearray | memoryview, _BIN], Generic[_BIN]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> BinaryField[bytes]: ...
     @overload
     def __new__(
@@ -1687,6 +1734,7 @@ class BinaryField(Field[_BIN | bytearray | memoryview, _BIN], Generic[_BIN]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> BinaryField[bytes | None]: ...
 
 _TD = TypeVar("_TD", bound=timedelta | None)
@@ -1719,6 +1767,7 @@ class DurationField(Field[_TD, _TD], Generic[_TD]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> DurationField[timedelta]: ...
     @overload
     def __new__(
@@ -1747,4 +1796,5 @@ class DurationField(Field[_TD, _TD], Generic[_TD]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> DurationField[timedelta | None]: ...

@@ -149,6 +149,7 @@ class ForeignObject(RelatedField[_M, _M], Generic[_M]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesToOverride | None = ...,
+        **kwargs: object,
     ) -> ForeignObject[_M]: ...
     @overload
     def __new__(
@@ -187,6 +188,7 @@ class ForeignObject(RelatedField[_M, _M], Generic[_M]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesToOverride | None = ...,
+        **kwargs: object,
     ) -> ForeignObject[_M | None]: ...
 
 class ForeignKey(ForeignObject[_M], Generic[_M]):
@@ -233,6 +235,7 @@ class ForeignKey(ForeignObject[_M], Generic[_M]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesToOverride | None = ...,
+        **kwargs: object,
     ) -> ForeignKey[_M]: ...
     @overload
     def __new__(
@@ -269,6 +272,7 @@ class ForeignKey(ForeignObject[_M], Generic[_M]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesToOverride | None = ...,
+        **kwargs: object,
     ) -> ForeignKey[_M | None]: ...
     # class access
     @overload  # type: ignore[override]
@@ -322,6 +326,7 @@ class OneToOneField(ForeignKey[_M], Generic[_M]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesToOverride | None = ...,
+        **kwargs: object,
     ) -> OneToOneField[_M]: ...
     @overload
     def __new__(
@@ -358,6 +363,7 @@ class OneToOneField(ForeignKey[_M], Generic[_M]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesToOverride | None = ...,
+        **kwargs: object,
     ) -> OneToOneField[_M | None]: ...
     # class access
     @overload  # type: ignore[override]
@@ -427,6 +433,7 @@ class ManyToManyField(RelatedField[Sequence[_MN], ManyToManyRelatedManager[_MM, 
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesToOverride | None = ...,
+        **kwargs: object,
     ) -> Self: ...
     def get_path_info(self, filtered_relation: Any | None = None) -> list[PathInfo]: ...
     @cached_property

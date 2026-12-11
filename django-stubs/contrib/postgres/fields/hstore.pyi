@@ -40,6 +40,7 @@ class HStoreField(CheckFieldDefaultMixin, Field[_T | Combinable, _T], Generic[_T
         error_messages: _ErrorMessagesMapping | None = ...,
         db_comment: str | None = ...,
         db_default: dict[str, str | None] | Func = ...,
+        **kwargs: object,
     ) -> HStoreField[dict[str, str | None]]: ...
     @overload
     def __new__(
@@ -69,6 +70,7 @@ class HStoreField(CheckFieldDefaultMixin, Field[_T | Combinable, _T], Generic[_T
         error_messages: _ErrorMessagesMapping | None = ...,
         db_comment: str | None = ...,
         db_default: dict[str, str | None] | Func | None = ...,
+        **kwargs: object,
     ) -> HStoreField[dict[str, str | None] | None]: ...
     def get_transform(self, name: Any) -> Any: ...
     def value_to_string(self, obj: Any) -> str: ...

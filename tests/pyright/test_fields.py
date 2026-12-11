@@ -238,6 +238,41 @@ f.char_with_choices_nullable = "b"
     ]
 
 
+def test_field_subclass_keyword_passes_through() -> None:
+    results = run_pyright(
+        """\
+from typing import Any
+from django.db import models
+from typing_extensions import assert_type
+
+class RegionCharField(models.CharField):
+    def __init__(self, *args: Any, region: str | None = None, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+assert_type(RegionCharField(max_length=16, region="US"), models.CharField[str])
+assert_type(RegionCharField(max_length=16, null=True, region="US"), models.CharField[str | None])
+RegionCharField(max_length="x", region="US")
+models.CharField(max_length="x")
+"""
+    )
+    assert results == [
+        Result(
+            type="error",
+            message='Argument of type "Literal[\'x\']" cannot be assigned to parameter "max_length" of type "int"'
+            ' in function "__new__"',
+            line=11,
+            column=28,
+        ),
+        Result(
+            type="error",
+            message='Argument of type "Literal[\'x\']" cannot be assigned to parameter "max_length" of type "int"'
+            ' in function "__new__"',
+            line=12,
+            column=29,
+        ),
+    ]
+
+
 def test_composite_primary_key_field() -> None:
     results = run_pyright(
         """\

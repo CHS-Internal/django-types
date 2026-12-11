@@ -45,6 +45,7 @@ class ArrayField(CheckFieldDefaultMixin, Field[_V | Combinable, _V], Generic[_V]
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> ArrayField[list[_V]]: ...
     @overload
     def __new__(
@@ -73,6 +74,7 @@ class ArrayField(CheckFieldDefaultMixin, Field[_V | Combinable, _V], Generic[_V]
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> ArrayField[list[_V] | None]: ...
     @property
     def description(self) -> str: ...  # type: ignore [override]

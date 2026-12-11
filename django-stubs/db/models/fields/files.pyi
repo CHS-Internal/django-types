@@ -67,6 +67,7 @@ class FileField(Field[File | str | FileDescriptor, FileDescriptor]):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> Self: ...
     # class access
     @overload  # type: ignore[override]
@@ -118,6 +119,7 @@ class ImageField(FileField):
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
+        **kwargs: object,
     ) -> Self: ...
     # class access
     @overload  # type: ignore[override]
